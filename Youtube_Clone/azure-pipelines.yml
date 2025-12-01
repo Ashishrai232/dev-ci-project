@@ -1,0 +1,33 @@
+trigger:
+- master
+
+pool:
+  name: "Default"
+steps:
+- task: Npm@1
+  inputs:
+    command: 'install'
+  displayName: "npm install"
+
+- task: Npm@1
+  inputs:
+    command: 'custom'
+    customCommand: 'run build'
+  displayName: "npm build"
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: 'build'
+    ArtifactName: 'drop'
+    publishLocation: 'Container'
+  displayName: "publish artifacts"
+
+- task: AzureRmWebAppDeployment@5
+  inputs:
+    ConnectionType: 'AzureRM'
+    azureSubscription: 'Azure for Students (556a7c62-fdc1-4f82-aa5b-214227074eeb)'
+    appType: 'webAppLinux'
+    WebAppName: '123YoutubeClone'
+    packageForLinux: '$(System.DefaultWorkingDirectory)/build'
+    RuntimeStack: 'STATICSITE|1.0'
+    DeploymentTypeLinux: 'oneDeploy'
